@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Movie Magic - Smart Movie Ticket Booking System with interactive seat selection, automatic pricing, instant unique booking IDs, and booking history dashboard." />
+  <title>Movie Magic — Smart Movie Ticket Booking System</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23e11d48'/%3E%3Cstop offset='1' stop-color='%239333ea'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Cpath d='M16 20h32v6a4 4 0 0 0 0 12v6H16v-6a4 4 0 0 0 0-12v-6z' fill='%23f5b942'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23120d1e'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Sticky Cinema Navbar -->
+  <header class="navbar no-print">
+    <div class="container nav-inner">
+      <a href="#home" class="brand" data-nav="home">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2.5a2.5 2.5 0 0 0 0 5V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2.5a2.5 2.5 0 0 0 0-5V7Z" fill="#fde08d" />
+            <path d="m12 8.2 1.1 2.2 2.4.35-1.75 1.7.41 2.4-2.16-1.14-2.16 1.14.41-2.4-1.75-1.7 2.4-.35L12 8.2Z" fill="#120d1e" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">Movie Magic</span>
+          <span class="brand-sub">Smart Cinema Booking</span>
+        </div>
+      </a>
+
+      <nav class="nav-links" id="navLinks" aria-label="Primary navigation">
+        <button class="nav-link active" data-nav="home">Home</button>
+        <button class="nav-link" data-nav="movies">Now Showing</button>
+        <button class="nav-link" data-nav="booking">Book Tickets</button>
+        <button class="nav-link" data-nav="dashboard">
+          My Bookings
+          <span class="nav-badge" id="navBookingCount">0</span>
+        </button>
+        <button class="nav-link" data-nav="register" id="navAuthBtn">Register / Sign In</button>
+      </nav>
+
+      <div class="nav-actions">
+        <div class="user-pill hidden" id="navUserPill" title="Signed-in Customer">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
+          </svg>
+          <span id="navUserName">Guest</span>
+        </div>
+        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle menu">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f8f5ff" stroke-width="2.2">
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Dynamic Views -->
+  <main id="appRoot">
+    <!-- ==================== VIEW: HOME & LISTINGS ==================== -->
+    <section id="view-home" class="view">
+      <!-- Hero Spotlight -->
+      <div class="hero" id="heroSection">
+        <div class="hero-bg" id="heroBg"></div>
+        <div class="hero-overlay"></div>
+        <div class="container hero-content">
+          <div>
+            <span class="hero-eyebrow" id="heroEyebrow">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+                <path d="m12 2 2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2Z" />
+              </svg>
+              NOW PREMIERING • IMAX 4K LASER
+            </span>
+            <h1 class="hero-title" id="heroTitle">Eclipse Protocol</h1>
+            <p class="hero-tagline" id="heroTagline">When the sun vanishes, the final signal begins.</p>
+            <div class="hero-meta" id="heroMeta"></div>
+            <p class="hero-desc" id="heroDesc"></p>
+            <div class="hero-actions">
+              <button class="btn btn-primary btn-lg" id="heroBookBtn">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 6v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-6V7Z" />
+                </svg>
+                Book Seats Now
+              </button>
+              <button class="btn btn-ghost btn-lg" id="heroDetailsBtn">View Details &amp; Showtimes</button>
+            </div>
+          </div>
+
+          <div class="hero-spotlight-panel">
+            <div class="hero-poster-card" id="heroPosterCard" title="Click to view movie details">
+              <img id="heroPosterImg" src="assets/posters/eclipse-protocol.jpg" alt="Featured movie poster" />
+            </div>
+            <div class="hero-dots" id="heroDots" aria-label="Featured movies switcher"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Booking Strip -->
+      <div class="container quick-book-wrap">
+        <form class="quick-book-bar" id="quickBookForm">
+          <div class="qb-field">
+            <label for="qbMovie">Select Movie</label>
+            <select id="qbMovie" class="select"></select>
+          </div>
+          <div class="qb-field">
+            <label for="qbDate">Show Date</label>
+            <select id="qbDate" class="select"></select>
+          </div>
+          <div class="qb-field">
+            <label for="qbTheatre">Cinema Theatre</label>
+            <select id="qbTheatre" class="select"></select>
+          </div>
+          <div class="qb-field">
+            <label for="qbTime">Show Time</label>
+            <select id="qbTime" class="select"></select>
+          </div>
+          <button type="submit" class="btn btn-gold" style="height:44px">
+            Select Seats →
+          </button>
+        </form>
+      </div>
+
+      <!-- Now Showing Section -->
+      <div class="container section" id="moviesSection">
+        <div class="section-header">
+          <div>
+            <div class="section-kicker">Curated Cinema Lineup</div>
+            <h2 class="section-title">Now Showing in Theatres</h2>
+            <p class="section-subtitle">Explore blockbusters across genres, languages, and immersive formats.</p>
+          </div>
+          <div class="meta-pill gold" id="movieCountBadge">8 Movies Available</div>
+        </div>
+
+        <div class="filter-panel">
+          <div class="filter-top-row">
+            <div class="search-wrap">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-3.5-3.5" />
+              </svg>
+              <input type="search" id="movieSearch" class="input" placeholder="Search by movie title, director, or cast..." />
+            </div>
+            <select id="languageFilter" class="select" aria-label="Filter by language">
+              <option value="All">All Languages</option>
+            </select>
+            <select id="sortFilter" class="select" aria-label="Sort movies">
+              <option value="featured">Sort: Featured</option>
+              <option value="rating">Highest Rated</option>
+              <option value="title">Title (A–Z)</option>
+              <option value="duration">Shortest Runtime</option>
+            </select>
+          </div>
+          <div class="chip-row" id="genreChips" role="group" aria-label="Filter by genre"></div>
+        </div>
+
+        <div class="movie-grid" id="movieGrid"></div>
+      </div>
+
+      <!-- Smart Cinema Experience Highlights -->
+      <div class="container section" style="padding-top:1rem">
+        <div class="section-header">
+          <div>
+            <div class="section-kicker">Why Movie Magic</div>
+            <h2 class="section-title">A Smarter Way to Experience Cinema</h2>
+          </div>
+        </div>
+        <div class="perks-grid">
+          <div class="perk-card">
+            <div class="perk-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="4" width="18" height="14" rx="2" />
+                <path d="M8 21h8M12 18v3" />
+              </svg>
+            </div>
+            <h3>Interactive Live Seat Map</h3>
+            <p>Choose from VIP Gold Recliners, Royal Prime, or Classic Velvet seats with instant occupancy tracking and aisle views.</p>
+          </div>
+          <div class="perk-card">
+            <div class="perk-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+              </svg>
+            </div>
+            <h3>Smart Price &amp; Promo Engine</h3>
+            <p>Automatic multi-tier fare calculation with optional snack combos, itemized taxes, and promo codes like <strong>MAGIC10</strong> or <strong>STUDENT20</strong>.</p>
+          </div>
+          <div class="perk-card">
+            <div class="perk-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9 12l2 2 4-4" />
+                <path d="M12 3l8 4v6c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V7l8-4Z" />
+              </svg>
+            </div>
+            <h3>Instant Unique Booking ID</h3>
+            <p>Receive a printable digital ticket stub with a unique ID, scannable pass code, and complete booking history management.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: MOVIE DETAILS & SHOWTIMINGS ==================== -->
+    <section id="view-details" class="view hidden">
+      <div class="container section" style="padding-top:2rem">
+        <button class="btn btn-ghost btn-sm" data-nav="home" style="margin-bottom:1.1rem">← Back to Movies</button>
+        <div id="movieDetailsContainer"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: SEAT SELECTION & BOOKING FORM ==================== -->
+    <section id="view-booking" class="view hidden">
+      <div class="container section" style="padding-top:2rem">
+        <div class="section-header" style="margin-bottom:1.2rem">
+          <div>
+            <div class="section-kicker">Smart Reservation Flow</div>
+            <h2 class="section-title">Book Your Cinema Experience</h2>
+          </div>
+          <button class="btn btn-ghost btn-sm" data-nav="home">← Browse Movies</button>
+        </div>
+
+        <!-- 3-Step Progress Stepper -->
+        <div class="stepper">
+          <div class="step-item active" id="stepper-1">
+            <div class="step-num">1</div>
+            <div>
+              <div class="step-title">Select Show &amp; Seats</div>
+              <div class="step-desc">Pick seats &amp; optional snacks</div>
+            </div>
+          </div>
+          <div class="step-item" id="stepper-2">
+            <div class="step-num">2</div>
+            <div>
+              <div class="step-title">Customer Details</div>
+              <div class="step-desc">Validation &amp; demo payment</div>
+            </div>
+          </div>
+          <div class="step-item" id="stepper-3">
+            <div class="step-num">3</div>
+            <div>
+              <div class="step-title">Ticket Confirmation</div>
+              <div class="step-desc">Unique Booking ID &amp; pass</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="booking-layout">
+          <!-- Left Column: Step 1 (Seats) OR Step 2 (Customer Form) -->
+          <div>
+            <!-- Step 1 Panel -->
+            <div class="panel" id="bookingStep1">
+              <div class="show-switcher-bar">
+                <div>
+                  <label class="form-label" for="bkMovie">Movie</label>
+                  <select id="bkMovie" class="select"></select>
+                </div>
+                <div>
+                  <label class="form-label" for="bkDate">Date</label>
+                  <select id="bkDate" class="select"></select>
+                </div>
+                <div>
+                  <label class="form-label" for="bkTheatre">Theatre</label>
+                  <select id="bkTheatre" class="select"></select>
+                </div>
+                <div>
+                  <label class="form-label" for="bkTime">Showtime</label>
+                  <select id="bkTime" class="select"></select>
+                </div>
+              </div>
+
+              <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.75rem;margin-bottom:0.8rem">
+                <div style="display:flex;gap:0.6rem;flex-wrap:wrap">
+                  <select id="bkLanguage" class="select" style="width:auto;min-width:130px" aria-label="Language"></select>
+                  <select id="bkFormat" class="select" style="width:auto;min-width:135px" aria-label="Format"></select>
+                </div>
+                <div style="display:flex;align-items:center;gap:0.6rem">
+                  <span class="meta-pill purple" id="availableCountPill">0 Available</span>
+                  <button type="button" class="btn btn-ghost btn-sm" id="clearSeatsBtn">Clear Seats</button>
+                </div>
+              </div>
+
+              <div class="screen-area">
+                <div class="screen-curve"></div>
+                <div class="screen-label">All Eyes This Way • IMAX Laser Screen</div>
+              </div>
+
+              <div class="seat-map-scroll">
+                <div id="seatMapContainer"></div>
+              </div>
+
+              <div class="seat-legend">
+                <span class="legend-item"><span class="legend-box vip"></span>VIP Gold (₹420)</span>
+                <span class="legend-item"><span class="legend-box prime"></span>Royal Prime (₹280)</span>
+                <span class="legend-item"><span class="legend-box classic"></span>Classic Velvet (₹180)</span>
+                <span class="legend-item"><span class="legend-box selected"></span>Selected</span>
+                <span class="legend-item"><span class="legend-box booked"></span>Booked</span>
+              </div>
+
+              <div id="seatStepError" class="field-error" style="text-align:center;margin-top:0.8rem;font-size:0.86rem"></div>
+
+              <!-- Optional Snack Combo -->
+              <div style="margin-top:1.4rem;padding-top:1.2rem;border-top:1px solid rgba(255,255,255,0.08)">
+                <h3 class="panel-title" style="font-size:1.1rem;margin-bottom:0.65rem">Add Snack Combo (Optional)</h3>
+                <div class="form-row" id="comboGrid"></div>
+              </div>
+            </div>
+
+            <!-- Step 2 Panel: Customer Registration & Booking Form -->
+            <div class="panel hidden" id="bookingStep2">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.9rem">
+                <div>
+                  <h3 class="panel-title">Customer &amp; Booking Details</h3>
+                  <p class="section-subtitle" style="margin:0">Required for generating your unique cinema ticket ID.</p>
+                </div>
+                <button type="button" class="btn btn-ghost btn-sm" id="backToSeatsBtn">← Change Seats</button>
+              </div>
+
+              <div class="demo-notice">
+                <strong>Academic Demo Mode:</strong> Payments are simulated locally for project demonstration. No real money is charged and no card details are sent anywhere.
+              </div>
+
+              <form id="bookingCustomerForm" novalidate>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label" for="custName">Full Name * <span style="color:var(--text-dim);font-weight:400">min 3 chars</span></label>
+                    <input type="text" id="custName" class="input" placeholder="e.g. Aarav Sharma" autocomplete="name" />
+                    <span class="field-error" id="err-custName"></span>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="custAge">Age * <span id="ageRuleHint" style="color:var(--gold);font-weight:600"></span></label>
+                    <input type="number" id="custAge" class="input" min="5" max="110" placeholder="e.g. 21" />
+                    <span class="field-error" id="err-custAge"></span>
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label" for="custEmail">Email Address *</label>
+                    <input type="email" id="custEmail" class="input" placeholder="you@example.com" autocomplete="email" />
+                    <span class="field-error" id="err-custEmail"></span>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="custPhone">Mobile Number * <span style="color:var(--text-dim);font-weight:400">10 digits</span></label>
+                    <input type="tel" id="custPhone" class="input" maxlength="10" placeholder="9876543210" autocomplete="tel" />
+                    <span class="field-error" id="err-custPhone"></span>
+                  </div>
+                </div>
+
+                <div class="form-group" style="display:flex;align-items:center;gap:0.55rem">
+                  <input type="checkbox" id="saveCustomerToggle" checked />
+                  <label for="saveCustomerToggle" style="font-size:0.86rem;color:var(--text-muted);cursor:pointer">
+                    Save my profile for instant future bookings &amp; dashboard login
+                  </label>
+                </div>
+
+                <h4 style="margin:1.2rem 0 0.55rem;color:var(--gold-light)">Choose Payment Method (Simulated)</h4>
+                <div class="payment-methods" id="paymentMethods">
+                  <button type="button" class="payment-option active" data-method="UPI">📱 UPI (GPay / PhonePe)</button>
+                  <button type="button" class="payment-option" data-method="Credit / Debit Card">💳 Credit / Debit Card</button>
+                  <button type="button" class="payment-option" data-method="Net Banking">🏦 Net Banking</button>
+                  <button type="button" class="payment-option" data-method="Pay at Box Office">🎟 Pay at Box Office</button>
+                </div>
+
+                <!-- Conditional Payment Inputs -->
+                <div id="pay-upi-fields" class="form-group">
+                  <label class="form-label" for="upiId">UPI ID *</label>
+                  <input type="text" id="upiId" class="input" placeholder="yourname@okaxis" />
+                  <span class="field-error" id="err-upiId"></span>
+                </div>
+
+                <div id="pay-card-fields" class="hidden">
+                  <div class="form-group">
+                    <label class="form-label" for="cardNumber">Demo Card Number * <span style="color:var(--text-dim)">(16 digits)</span></label>
+                    <input type="text" id="cardNumber" class="input" maxlength="19" placeholder="4532 1234 5678 9010" />
+                    <span class="field-error" id="err-cardNumber"></span>
+                  </div>
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label class="form-label" for="cardExpiry">Expiry (MM/YY) *</label>
+                      <input type="text" id="cardExpiry" class="input" maxlength="5" placeholder="08/29" />
+                      <span class="field-error" id="err-cardExpiry"></span>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="cardCvv">CVV * <span style="color:var(--text-dim)">(3 digits)</span></label>
+                      <input type="password" id="cardCvv" class="input" maxlength="3" placeholder="123" />
+                      <span class="field-error" id="err-cardCvv"></span>
+                    </div>
+                  </div>
+                </div>
+
+                <div id="pay-bank-fields" class="form-group hidden">
+                  <label class="form-label" for="bankName">Select Bank *</label>
+                  <select id="bankName" class="select">
+                    <option value="">-- Choose Demo Bank --</option>
+                    <option value="State Bank of India">State Bank of India</option>
+                    <option value="HDFC Bank">HDFC Bank</option>
+                    <option value="ICICI Bank">ICICI Bank</option>
+                    <option value="Axis Bank">Axis Bank</option>
+                  </select>
+                  <span class="field-error" id="err-bankName"></span>
+                </div>
+
+                <div class="form-group">
+                  <label style="display:flex;align-items:flex-start;gap:0.55rem;font-size:0.84rem;color:var(--text-muted);cursor:pointer">
+                    <input type="checkbox" id="acceptTerms" style="margin-top:3px" />
+                    <span>I agree to Movie Magic cinema terms, age rating verification, and cancellation policy (seats released upon cancellation).</span>
+                  </label>
+                  <span class="field-error" id="err-acceptTerms"></span>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg btn-block" id="confirmBookingBtn">
+                  Confirm &amp; Generate Booking ID
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Right Column: Sticky Live Price Summary -->
+          <aside class="panel summary-card">
+            <h3 class="panel-title" style="margin-bottom:0.85rem">Booking Summary</h3>
+            <div class="summary-movie" id="summaryMovieInfo"></div>
+
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:0.82rem;color:var(--text-muted)">
+                <span>Selected Seats (<strong id="summarySeatCount" style="color:var(--gold-light)">0</strong>/10)</span>
+                <span id="summaryTierBreakdown"></span>
+              </div>
+              <div class="selected-seats-wrap" id="summarySeatsChips">
+                <span style="font-size:0.82rem;color:var(--text-dim)">No seats selected yet. Click seats on the map.</span>
+              </div>
+            </div>
+
+            <!-- Promo Code Input -->
+            <div class="form-group" style="margin-top:0.8rem">
+              <label class="form-label" for="promoInput">Promo Code <span style="color:var(--gold);font-size:0.74rem">Try MAGIC10 / FIRST50 / STUDENT20</span></label>
+              <div class="promo-row">
+                <input type="text" id="promoInput" class="input" placeholder="Enter code" style="text-transform:uppercase" />
+                <button type="button" class="btn btn-ghost btn-sm" id="applyPromoBtn">Apply</button>
+              </div>
+              <span class="field-error" id="promoMsg" style="margin-top:0.35rem"></span>
+            </div>
+
+            <div class="price-breakdown" id="summaryPriceBreakdown"></div>
+
+            <button type="button" class="btn btn-primary btn-lg btn-block" id="proceedToFormBtn" style="margin-top:1.1rem">
+              Continue to Customer Details →
+            </button>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: BOOKING CONFIRMATION ==================== -->
+    <section id="view-confirmation" class="view hidden">
+      <div class="container section" style="padding-top:2.2rem">
+        <div id="confirmationContainer"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: BOOKING HISTORY / DASHBOARD ==================== -->
+    <section id="view-dashboard" class="view hidden">
+      <div class="container section" style="padding-top:2rem">
+        <div class="section-header">
+          <div>
+            <div class="section-kicker">Smart Analytics &amp; Tickets</div>
+            <h2 class="section-title">Booking History Dashboard</h2>
+            <p class="section-subtitle">Track active reservations, download passes, or cancel seats in real time.</p>
+          </div>
+          <div style="display:flex;gap:0.6rem;flex-wrap:wrap">
+            <button class="btn btn-primary btn-sm" data-nav="booking">+ New Booking</button>
+            <button class="btn btn-ghost btn-sm" id="resetDemoBtn">Reset Demo Data</button>
+          </div>
+        </div>
+
+        <div id="dashboardProfileBanner" class="hidden"></div>
+
+        <div class="kpi-grid" id="dashboardKpis"></div>
+
+        <div class="filter-panel" style="margin-bottom:1.2rem">
+          <div class="filter-top-row" style="grid-template-columns:1.8fr 0.8fr">
+            <div class="search-wrap">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-3.5-3.5" />
+              </svg>
+              <input type="search" id="bookingSearch" class="input" placeholder="Search by Booking ID, movie, customer name, or email..." />
+            </div>
+            <select id="bookingStatusFilter" class="select">
+              <option value="All">All Statuses</option>
+              <option value="Confirmed">Confirmed</option>
+              <option value="Cancelled">Cancelled</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="bookings-list" id="bookingsListContainer"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: CUSTOMER REGISTER / SIGN IN ==================== -->
+    <section id="view-register" class="view hidden">
+      <div class="container section" style="padding-top:2.4rem">
+        <div class="auth-wrap">
+          <div class="panel">
+            <div style="text-align:center;margin-bottom:1.2rem">
+              <div class="section-kicker">Movie Magic Pass</div>
+              <h2 class="section-title" style="font-size:1.9rem">Customer Account</h2>
+              <p class="section-subtitle">Register once for faster checkout and instant ticket autofill.</p>
+            </div>
+
+            <div id="loggedInCard" class="hidden" style="text-align:center;padding:1rem 0"></div>
+
+            <div id="authFormsWrap">
+              <div class="auth-tabs">
+                <button type="button" class="auth-tab active" data-auth-tab="register">Register</button>
+                <button type="button" class="auth-tab" data-auth-tab="login">Sign In</button>
+              </div>
+
+              <!-- Register Form -->
+              <form id="registerForm" novalidate>
+                <div class="form-group">
+                  <label class="form-label" for="regName">Full Name *</label>
+                  <input type="text" id="regName" class="input" placeholder="e.g. Karthik Raja" />
+                  <span class="field-error" id="err-regName"></span>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label" for="regEmail">Email Address *</label>
+                    <input type="email" id="regEmail" class="input" placeholder="karthik@college.edu" />
+                    <span class="field-error" id="err-regEmail"></span>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="regPhone">Mobile Number *</label>
+                    <input type="tel" id="regPhone" class="input" maxlength="10" placeholder="9876543210" />
+                    <span class="field-error" id="err-regPhone"></span>
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label" for="regPassword">Password *</label>
+                    <input type="password" id="regPassword" class="input" placeholder="Min 6 characters" />
+                    <div class="strength-bar"><div class="strength-fill" id="pwStrengthFill"></div></div>
+                    <span class="field-error" id="err-regPassword"></span>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="regConfirm">Confirm Password *</label>
+                    <input type="password" id="regConfirm" class="input" placeholder="Re-enter password" />
+                    <span class="field-error" id="err-regConfirm"></span>
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg btn-block">Create Customer Account</button>
+              </form>
+
+              <!-- Sign In Form -->
+              <form id="loginForm" class="hidden" novalidate>
+                <div class="form-group">
+                  <label class="form-label" for="loginEmail">Registered Email *</label>
+                  <input type="email" id="loginEmail" class="input" placeholder="you@college.edu" />
+                  <span class="field-error" id="err-loginEmail"></span>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="loginPassword">Password *</label>
+                  <input type="password" id="loginPassword" class="input" placeholder="Enter your password" />
+                  <span class="field-error" id="err-loginPassword"></span>
+                </div>
+                <button type="submit" class="btn btn-gold btn-lg btn-block">Sign In to Movie Magic</button>
+                <p class="footer-note" style="text-align:center;margin-top:0.8rem">
+                  New here? Switch to the <strong>Register</strong> tab to create a free demo customer account.
+                </p>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer no-print">
+    <div class="container footer-inner">
+      <div>
+        <span class="brand-title" style="font-size:1.1rem">Movie Magic</span>
+        <p class="footer-note" style="margin:0.2rem 0 0">
+          Smart Movie Ticket Booking System • College Web Project Edition • Works Offline &amp; With Optional Flask Backend
+        </p>
+      </div>
+      <div class="footer-note" id="storageModeBadge">
+        Mode: Instant Browser Storage (Zero Setup)
+      </div>
+    </div>
+  </footer>
+
+  <!-- Reusable Modal -->
+  <div class="modal-backdrop hidden" id="appModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <button type="button" class="modal-close" id="modalCloseBtn" aria-label="Close modal">✕</button>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
